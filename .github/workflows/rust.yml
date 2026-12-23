@@ -1,19 +1,27 @@
-name: Rust Build
+name: Build TikLite Rust Plugin
 
-on: [push, pull_request]
+on:
+  workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  build-windows:
+    runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Cache Cargo dependencies
+      - name: Cache cargo dependencies
         uses: Swatinem/rust-cache@v2
 
-      - name: Build
-        run: cargo build --release --verbose
+      - name: Build release
+        run: cargo build --release
+
+      - name: Upload artifact (.dll)
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikLite-Windows-x64
+          path: target/release/*.dll
